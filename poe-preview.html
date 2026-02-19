@@ -1,0 +1,1210 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبات التاريخ والوقت</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&amp;family=Readex+Pro:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #F2F6FA;
+  --bg-secondary: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-input: #EBF0F7;
+  --text-primary: #121A2E;
+  --text-secondary: #4A5568;
+  --text-muted: #7E8BA6;
+  --accent: #2563EB;
+  --accent-light: #60A5FA;
+  --accent-dark: #1D4ED8;
+  --accent-glow: rgba(37,99,235,0.12);
+  --border: #D5DEE8;
+  --border-focus: #2563EB;
+  --shadow-sm: 0 1px 3px rgba(18,26,46,0.06);
+  --shadow-md: 0 4px 16px rgba(18,26,46,0.08);
+  --shadow-lg: 0 8px 32px rgba(18,26,46,0.12);
+  --success: #3B8C5C;
+  --error: #DC2626;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --gradient-accent: linear-gradient(135deg, #2563EB 0%, #60A5FA 100%);
+  --gradient-card: linear-gradient(180deg, #FFFFFF 0%, #F4F7FB 100%);
+}
+
+html.dark {
+  --bg-primary: #0A0E1A;
+  --bg-secondary: #111827;
+  --bg-card: #161D2E;
+  --bg-input: #1E2740;
+  --text-primary: #E0E8F0;
+  --text-secondary: #93A3B8;
+  --text-muted: #607088;
+  --accent: #60A5FA;
+  --accent-light: #93C5FD;
+  --accent-dark: #2563EB;
+  --accent-glow: rgba(96,165,250,0.12);
+  --border: #1F2B42;
+  --border-focus: #60A5FA;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.2);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.3);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+  --gradient-card: linear-gradient(180deg, #161D2E 0%, #111827 100%);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Readex Pro', 'Tajawal', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background:
+    radial-gradient(ellipse at 20% 50%, var(--accent-glow) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(37,99,235,0.05) 0%, transparent 40%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.app-container {
+  position: relative;
+  z-index: 1;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+
+/* Header */
+.app-header {
+  text-align: center;
+  padding: 30px 0 24px;
+  animation: fadeDown 0.6s ease;
+}
+
+@keyframes fadeDown {
+  from { opacity:0; transform: translateY(-20px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+.app-header h1 {
+  font-family: 'Tajawal', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  background: var(--gradient-accent);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+}
+
+.app-header p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 300;
+}
+
+/* Navigation Grid */
+.nav-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 28px;
+  animation: fadeUp 0.5s ease 0.2s both;
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(16px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 6px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-align: center;
+}
+
+.nav-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.nav-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+  box-shadow: 0 0 0 3px rgba(193,123,46,0.1);
+}
+
+.nav-btn .nav-icon {
+  font-size: 1.3rem;
+  color: var(--accent);
+}
+
+.nav-btn .nav-label {
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  line-height: 1.3;
+}
+
+.nav-btn.active .nav-label {
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+html.dark .nav-btn.active .nav-label { color: var(--accent-light); }
+
+/* Calculator Panel */
+.calc-panel {
+  display: none;
+  background: var(--gradient-card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 28px 22px;
+  box-shadow: var(--shadow-md);
+  animation: panelIn 0.35s ease;
+}
+
+.calc-panel.visible { display: block; }
+
+@keyframes panelIn {
+  from { opacity:0; transform: scale(0.97) translateY(8px); }
+  to { opacity:1; transform: scale(1) translateY(0); }
+}
+
+.panel-title {
+  font-family: 'Tajawal', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-title i {
+  color: var(--accent);
+  font-size: 1.1rem;
+}
+
+.panel-desc {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 22px;
+  font-weight: 300;
+}
+
+/* Form Elements */
+.field-group {
+  margin-bottom: 16px;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.field-row {
+  display: flex;
+  gap: 10px;
+}
+
+.field-row > * { flex: 1; }
+
+input[type="date"],
+input[type="number"],
+input[type="text"],
+select {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 16px;
+  font-family: 'Readex Pro', sans-serif;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance: none;
+}
+
+input:focus, select:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.calc-btn {
+  width: 100%;
+  padding: 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: 'Readex Pro', sans-serif;
+  background: var(--gradient-accent);
+  color: #FFF;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  margin-top: 8px;
+  letter-spacing: 0.3px;
+}
+
+.calc-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(37,99,235,0.35);
+}
+
+.calc-btn:active { transform: translateY(0); }
+
+/* Results */
+.result-box {
+  margin-top: 20px;
+  padding: 20px;
+  background: var(--accent-glow);
+  border: 1.5px solid rgba(193,123,46,0.2);
+  border-radius: var(--radius-md);
+  display: none;
+  animation: resultIn 0.3s ease;
+}
+
+.result-box.show { display: block; }
+
+@keyframes resultIn {
+  from { opacity:0; transform: translateY(6px); }
+  to { opacity:1; transform: translateY(0); }
+}
+
+.result-title {
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent-dark);
+  margin-bottom: 12px;
+}
+
+html.dark .result-title { color: var(--accent-light); }
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.result-item {
+  text-align: center;
+  padding: 12px 8px;
+  background: var(--bg-card);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+.result-value {
+  font-family: 'Tajawal', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1.2;
+}
+
+.result-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.result-text {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  line-height: 1.8;
+}
+
+.result-text strong {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.result-divider {
+  border: none;
+  border-top: 1px dashed var(--border);
+  margin: 12px 0;
+}
+
+.error-msg {
+  color: var(--error);
+  font-size: 0.82rem;
+  margin-top: 8px;
+  display: none;
+}
+
+.error-msg.show { display: block; }
+
+/* Section Separator Inside Panel */
+.section-sep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 14px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.section-sep::before,
+.section-sep::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .nav-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .nav-btn { padding: 10px 4px; }
+  .nav-btn .nav-icon { font-size: 1.1rem; }
+  .nav-btn .nav-label { font-size: 0.62rem; }
+  .calc-panel { padding: 22px 16px; }
+  .app-header h1 { font-size: 1.6rem; }
+  .result-grid { grid-template-columns: repeat(2, 1fr); }
+  .field-row { flex-direction: column; gap: 10px; }
+}
+
+@media (max-width: 360px) {
+  .nav-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Toggle direction button */
+.toggle-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.toggle-btn {
+  flex: 1;
+  padding: 10px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  font-family: 'Readex Pro', sans-serif;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.toggle-btn.active {
+  background: var(--accent-glow);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Custom Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: modalFade 0.2s ease;
+}
+
+@keyframes modalFade {
+  from { opacity:0; }
+  to { opacity:1; }
+}
+
+.modal-box {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  max-width: 380px;
+  width: 90%;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-box p {
+  color: var(--text-primary);
+  margin-bottom: 18px;
+  font-size: 0.95rem;
+}
+
+.modal-box button {
+  padding: 10px 28px;
+  font-family: 'Readex Pro', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--gradient-accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <header class="app-header">
+    <h1><i class="fas fa-calendar-alt"></i> حاسبات التاريخ</h1>
+    <p>جميع أدوات حساب التواريخ في مكان واحد</p>
+  </header>
+
+  <!-- Navigation -->
+  <div class="nav-grid" id="navGrid">
+    <button class="nav-btn active" data-panel="age" onclick="showPanel('age', this)">
+      <span class="nav-icon"><i class="fas fa-birthday-cake"></i></span>
+      <span class="nav-label">حاسبة العمر</span>
+    </button>
+    <button class="nav-btn" data-panel="ageDiff" onclick="showPanel('ageDiff', this)">
+      <span class="nav-icon"><i class="fas fa-people-arrows"></i></span>
+      <span class="nav-label">فرق العمر</span>
+    </button>
+    <button class="nav-btn" data-panel="dateDiff" onclick="showPanel('dateDiff', this)">
+      <span class="nav-icon"><i class="fas fa-calendar-minus"></i></span>
+      <span class="nav-label">فرق التاريخين</span>
+    </button>
+    <button class="nav-btn" data-panel="daysBetween" onclick="showPanel('daysBetween', this)">
+      <span class="nav-icon"><i class="fas fa-hourglass-half"></i></span>
+      <span class="nav-label">الأيام بين تاريخين</span>
+    </button>
+    <button class="nav-btn" data-panel="futureMonths" onclick="showPanel('futureMonths', this)">
+      <span class="nav-icon"><i class="fas fa-forward"></i></span>
+      <span class="nav-label">الشهور القادمة</span>
+    </button>
+    <button class="nav-btn" data-panel="futureYears" onclick="showPanel('futureYears', this)">
+      <span class="nav-icon"><i class="fas fa-fast-forward"></i></span>
+      <span class="nav-label">السنوات القادمة</span>
+    </button>
+    <button class="nav-btn" data-panel="endYear" onclick="showPanel('endYear', this)">
+      <span class="nav-icon"><i class="fas fa-flag-checkered"></i></span>
+      <span class="nav-label">نهاية السنة</span>
+    </button>
+    <button class="nav-btn" data-panel="weekOfYear" onclick="showPanel('weekOfYear', this)">
+      <span class="nav-icon"><i class="fas fa-calendar-week"></i></span>
+      <span class="nav-label">الأسبوع من السنة</span>
+    </button>
+    <button class="nav-btn" data-panel="dayName" onclick="showPanel('dayName', this)">
+      <span class="nav-icon"><i class="fas fa-calendar-day"></i></span>
+      <span class="nav-label">اليوم من التاريخ</span>
+    </button>
+    <button class="nav-btn" data-panel="hijriConvert" onclick="showPanel('hijriConvert', this)">
+      <span class="nav-icon"><i class="fas fa-exchange-alt"></i></span>
+      <span class="nav-label">هجري ↔ ميلادي</span>
+    </button>
+    <button class="nav-btn" data-panel="pregnancy" onclick="showPanel('pregnancy', this)">
+      <span class="nav-icon"><i class="fas fa-baby"></i></span>
+      <span class="nav-label">حاسبة الحمل</span>
+    </button>
+    <button class="nav-btn" data-panel="retirement" onclick="showPanel('retirement', this)">
+      <span class="nav-icon"><i class="fas fa-umbrella-beach"></i></span>
+      <span class="nav-label">حاسبة التقاعد</span>
+    </button>
+  </div>
+
+  <!-- ==================== PANELS ==================== -->
+
+  <!-- 1. Age Calculator -->
+  <div class="calc-panel visible" id="panel-age">
+    <div class="panel-title"><i class="fas fa-birthday-cake"></i> حاسبة العمر</div>
+    <p class="panel-desc">احسب عمرك بالسنوات والشهور والأيام</p>
+    <div class="field-group">
+      <label class="field-label">تاريخ الميلاد</label>
+      <input type="date" id="ageBirth">
+    </div>
+    <button class="calc-btn" onclick="calcAge()">احسب العمر</button>
+    <div class="error-msg" id="ageError"></div>
+    <div class="result-box" id="ageResult"></div>
+  </div>
+
+  <!-- 2. Age Difference -->
+  <div class="calc-panel" id="panel-ageDiff">
+    <div class="panel-title"><i class="fas fa-people-arrows"></i> حاسبة فرق العمر</div>
+    <p class="panel-desc">احسب فرق العمر بين شخصين</p>
+    <div class="field-group">
+      <label class="field-label">تاريخ ميلاد الشخص الأول</label>
+      <input type="date" id="ageDiff1">
+    </div>
+    <div class="field-group">
+      <label class="field-label">تاريخ ميلاد الشخص الثاني</label>
+      <input type="date" id="ageDiff2">
+    </div>
+    <button class="calc-btn" onclick="calcAgeDiff()">احسب الفرق</button>
+    <div class="error-msg" id="ageDiffError"></div>
+    <div class="result-box" id="ageDiffResult"></div>
+  </div>
+
+  <!-- 3. Date Difference -->
+  <div class="calc-panel" id="panel-dateDiff">
+    <div class="panel-title"><i class="fas fa-calendar-minus"></i> الفرق بين تاريخين</div>
+    <p class="panel-desc">احسب الفرق التفصيلي بين أي تاريخين</p>
+    <div class="field-group">
+      <label class="field-label">التاريخ الأول</label>
+      <input type="date" id="dateDiff1">
+    </div>
+    <div class="field-group">
+      <label class="field-label">التاريخ الثاني</label>
+      <input type="date" id="dateDiff2">
+    </div>
+    <button class="calc-btn" onclick="calcDateDiff()">احسب الفرق</button>
+    <div class="error-msg" id="dateDiffError"></div>
+    <div class="result-box" id="dateDiffResult"></div>
+  </div>
+
+  <!-- 4. Days Between -->
+  <div class="calc-panel" id="panel-daysBetween">
+    <div class="panel-title"><i class="fas fa-hourglass-half"></i> الأيام بين تاريخين</div>
+    <p class="panel-desc">احسب عدد الأيام بين تاريخين</p>
+    <div class="field-group">
+      <label class="field-label">التاريخ الأول</label>
+      <input type="date" id="daysB1">
+    </div>
+    <div class="field-group">
+      <label class="field-label">التاريخ الثاني</label>
+      <input type="date" id="daysB2">
+    </div>
+    <button class="calc-btn" onclick="calcDaysBetween()">احسب الأيام</button>
+    <div class="error-msg" id="daysBError"></div>
+    <div class="result-box" id="daysBResult"></div>
+  </div>
+
+  <!-- 5. Future Months -->
+  <div class="calc-panel" id="panel-futureMonths">
+    <div class="panel-title"><i class="fas fa-forward"></i> حاسبة الشهور القادمة</div>
+    <p class="panel-desc">احسب التاريخ بعد عدد معين من الشهور</p>
+    <div class="field-group">
+      <label class="field-label">تاريخ البداية</label>
+      <input type="date" id="fMonthStart">
+    </div>
+    <div class="field-group">
+      <label class="field-label">عدد الشهور</label>
+      <input type="number" id="fMonthCount" min="1" placeholder="مثال: 6">
+    </div>
+    <button class="calc-btn" onclick="calcFutureMonths()">احسب</button>
+    <div class="error-msg" id="fMonthError"></div>
+    <div class="result-box" id="fMonthResult"></div>
+  </div>
+
+  <!-- 6. Future Years -->
+  <div class="calc-panel" id="panel-futureYears">
+    <div class="panel-title"><i class="fas fa-fast-forward"></i> حاسبة السنوات القادمة</div>
+    <p class="panel-desc">احسب التاريخ بعد عدد معين من السنوات</p>
+    <div class="field-group">
+      <label class="field-label">تاريخ البداية</label>
+      <input type="date" id="fYearStart">
+    </div>
+    <div class="field-group">
+      <label class="field-label">عدد السنوات</label>
+      <input type="number" id="fYearCount" min="1" placeholder="مثال: 5">
+    </div>
+    <button class="calc-btn" onclick="calcFutureYears()">احسب</button>
+    <div class="error-msg" id="fYearError"></div>
+    <div class="result-box" id="fYearResult"></div>
+  </div>
+
+  <!-- 7. End of Year -->
+  <div class="calc-panel" id="panel-endYear">
+    <div class="panel-title"><i class="fas fa-flag-checkered"></i> الأيام المتبقية لنهاية السنة</div>
+    <p class="panel-desc">كم يوماً متبقٍ حتى نهاية السنة الحالية</p>
+    <button class="calc-btn" onclick="calcEndYear()">احسب الآن</button>
+    <div class="result-box" id="endYearResult"></div>
+  </div>
+
+  <!-- 8. Week of Year -->
+  <div class="calc-panel" id="panel-weekOfYear">
+    <div class="panel-title"><i class="fas fa-calendar-week"></i> الأسبوع من السنة</div>
+    <p class="panel-desc">اعرف رقم الأسبوع لأي تاريخ</p>
+    <div class="field-group">
+      <label class="field-label">اختر التاريخ</label>
+      <input type="date" id="weekDate">
+    </div>
+    <button class="calc-btn" onclick="calcWeekOfYear()">احسب</button>
+    <div class="error-msg" id="weekError"></div>
+    <div class="result-box" id="weekResult"></div>
+  </div>
+
+  <!-- 9. Day Name -->
+  <div class="calc-panel" id="panel-dayName">
+    <div class="panel-title"><i class="fas fa-calendar-day"></i> اليوم من التاريخ</div>
+    <p class="panel-desc">اعرف اسم اليوم وترتيبه من أي تاريخ</p>
+    <div class="field-group">
+      <label class="field-label">اختر التاريخ</label>
+      <input type="date" id="dayNameDate">
+    </div>
+    <button class="calc-btn" onclick="calcDayName()">اعرف اليوم</button>
+    <div class="error-msg" id="dayNameError"></div>
+    <div class="result-box" id="dayNameResult"></div>
+  </div>
+
+  <!-- 10. Hijri Conversion -->
+  <div class="calc-panel" id="panel-hijriConvert">
+    <div class="panel-title"><i class="fas fa-exchange-alt"></i> تحويل التاريخ</div>
+    <p class="panel-desc">تحويل بين التاريخ الهجري والميلادي</p>
+    <div class="toggle-row">
+      <button class="toggle-btn active" id="togGtoH" onclick="setHijriMode('gToH')">ميلادي ← هجري</button>
+      <button class="toggle-btn" id="togHtoG" onclick="setHijriMode('hToG')">هجري ← ميلادي</button>
+    </div>
+    <div id="hijriFieldsGtoH">
+      <div class="field-group">
+        <label class="field-label">التاريخ الميلادي</label>
+        <input type="date" id="gToHDate">
+      </div>
+    </div>
+    <div id="hijriFieldsHtoG" style="display:none">
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">اليوم</label>
+          <input type="number" id="hDay" min="1" max="30" placeholder="1-30">
+        </div>
+        <div class="field-group">
+          <label class="field-label">الشهر</label>
+          <select id="hMonth">
+            <option value="1">محرم</option>
+            <option value="2">صفر</option>
+            <option value="3">ربيع الأول</option>
+            <option value="4">ربيع الآخر</option>
+            <option value="5">جمادى الأولى</option>
+            <option value="6">جمادى الآخرة</option>
+            <option value="7">رجب</option>
+            <option value="8">شعبان</option>
+            <option value="9">رمضان</option>
+            <option value="10">شوال</option>
+            <option value="11">ذو القعدة</option>
+            <option value="12">ذو الحجة</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">السنة</label>
+          <input type="number" id="hYear" min="1" max="1500" placeholder="1446">
+        </div>
+      </div>
+    </div>
+    <button class="calc-btn" onclick="calcHijri()">تحويل</button>
+    <div class="error-msg" id="hijriError"></div>
+    <div class="result-box" id="hijriResult"></div>
+  </div>
+
+  <!-- 11. Pregnancy -->
+  <div class="calc-panel" id="panel-pregnancy">
+    <div class="panel-title"><i class="fas fa-baby"></i> حاسبة الحمل وموعد الولادة</div>
+    <p class="panel-desc">احسبي موعد الولادة المتوقع ومرحلة الحمل الحالية</p>
+    <div class="field-group">
+      <label class="field-label">تاريخ أول يوم من آخر دورة شهرية</label>
+      <input type="date" id="lmpDate">
+    </div>
+    <button class="calc-btn" onclick="calcPregnancy()">احسبي</button>
+    <div class="error-msg" id="pregError"></div>
+    <div class="result-box" id="pregResult"></div>
+  </div>
+
+  <!-- 12. Retirement -->
+  <div class="calc-panel" id="panel-retirement">
+    <div class="panel-title"><i class="fas fa-umbrella-beach"></i> حاسبة التقاعد</div>
+    <p class="panel-desc">احسب المدة المتبقية حتى التقاعد</p>
+    <div class="field-group">
+      <label class="field-label">تاريخ الميلاد</label>
+      <input type="date" id="retBirth">
+    </div>
+    <div class="field-group">
+      <label class="field-label">سن التقاعد</label>
+      <input type="number" id="retAge" min="40" max="80" placeholder="مثال: 60" value="60">
+    </div>
+    <button class="calc-btn" onclick="calcRetirement()">احسب</button>
+    <div class="error-msg" id="retError"></div>
+    <div class="result-box" id="retResult"></div>
+  </div>
+</div>
+
+<script>
+/* ============ DARK MODE ============ */
+if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+  document.documentElement.classList.add('dark');
+}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(event) {
+  if (event.matches) {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+});
+
+/* ============ NAVIGATION ============ */
+function showPanel(id, btn) {
+  document.querySelectorAll('.calc-panel').forEach(function(p) { p.classList.remove('visible'); });
+  document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+  var panel = document.getElementById('panel-' + id);
+  if (panel) panel.classList.add('visible');
+  if (btn) btn.classList.add('active');
+}
+
+/* ============ HELPERS ============ */
+var arDays = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var arMonths = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var hijriMonths = ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+
+function showError(id, msg) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(function() { el.classList.remove('show'); }, 4000);
+}
+
+function formatDateAr(d) {
+  return arDays[d.getDay()] + '، ' + d.getDate() + ' ' + arMonths[d.getMonth()] + ' ' + d.getFullYear();
+}
+
+function diffYMD(from, to) {
+  var years = to.getFullYear() - from.getFullYear();
+  var months = to.getMonth() - from.getMonth();
+  var days = to.getDate() - from.getDate();
+  if (days < 0) {
+    months--;
+    var prevMonth = new Date(to.getFullYear(), to.getMonth(), 0);
+    days += prevMonth.getDate();
+  }
+  if (months < 0) {
+    years--;
+    months += 12;
+  }
+  return { years: years, months: months, days: days };
+}
+
+function numFormat(n) {
+  return n.toLocaleString('ar-EG');
+}
+
+/* ============ 1. AGE CALCULATOR ============ */
+function calcAge() {
+  var inp = document.getElementById('ageBirth').value;
+  if (!inp) { showError('ageError', 'يرجى إدخال تاريخ الميلاد'); return; }
+  var birth = new Date(inp);
+  var now = new Date();
+  if (birth > now) { showError('ageError', 'تاريخ الميلاد لا يمكن أن يكون في المستقبل'); return; }
+  var diff = diffYMD(birth, now);
+  var totalDays = Math.floor((now - birth) / 86400000);
+  var totalWeeks = Math.floor(totalDays / 7);
+  var totalHours = totalDays * 24;
+  var totalMonths = diff.years * 12 + diff.months;
+  var nextBirthday = new Date(now.getFullYear(), birth.getMonth(), birth.getDate());
+  if (nextBirthday <= now) nextBirthday.setFullYear(nextBirthday.getFullYear() + 1);
+  var daysToNext = Math.ceil((nextBirthday - now) / 86400000);
+
+  var box = document.getElementById('ageResult');
+  box.innerHTML =
+    '<div class="result-title">نتيجة حساب العمر</div>' +
+    '<div class="result-grid">' +
+      '<div class="result-item"><div class="result-value">' + numFormat(diff.years) + '</div><div class="result-label">سنة</div></div>' +
+      '<div class="result-item"><div class="result-value">' + numFormat(diff.months) + '</div><div class="result-label">شهر</div></div>' +
+      '<div class="result-item"><div class="result-value">' + numFormat(diff.days) + '</div><div class="result-label">يوم</div></div>' +
+    '</div>' +
+    '<hr class="result-divider">' +
+    '<div class="result-text">' +
+      '<strong>' + numFormat(totalMonths) + '</strong> شهر إجمالي<br>' +
+      '<strong>' + numFormat(totalWeeks) + '</strong> أسبوع إجمالي<br>' +
+      '<strong>' + numFormat(totalDays) + '</strong> يوم إجمالي<br>' +
+      '<strong>' + numFormat(totalHours) + '</strong> ساعة إجمالية<br>' +
+      '<hr class="result-divider">' +
+      'يوم ميلادك القادم بعد <strong>' + numFormat(daysToNext) + '</strong> يوم (' + formatDateAr(nextBirthday) + ')' +
+    '</div>';
+  box.classList.add('show');
+}
+
+/* ============ 2. AGE DIFFERENCE ============ */
+function calcAgeDiff() {
+  var v1 = document.getElementById('ageDiff1').value;
+  var v2 = document.getElementById('ageDiff2').value;
+  if (!v1 || !v2) { showError('ageDiffError', 'يرجى إدخال التاريخين'); return; }
+  var d1 = new Date(v1);
+  var d2 = new Date(v2);
+  var older = d1 < d2 ? d1 : d2;
+  var younger = d1 < d2 ? d2 : d1;
+  var diff = diffYMD(older, younger);
+  var totalDays = Math.floor(Math.abs(d2 - d1) / 86400000);
+
+  var box = document.getElementById('ageDiffResult');
+  box.innerHTML =
+    '<div class="result-title">فرق العمر بين الشخصين</div>' +
+    '<div class="result-grid">' +
+      '<div class="result-item"><div class="result-value">' + numFormat(diff.years) + '</div><div class="result-label">سنة</div></div>' +
+      '<div class="result-item"><div class="result-value">' + numFormat(diff.months) + '</div><div class="result-label">شهر</div></div>' +
+      '<div class="result-item"><div class="result-value">' + numFormat(diff.days) + '</div><div class="result-label">يوم</div></div>' +
+    '</div>' +
+    '<hr class="result-divider">' +
+    '<div class="result-text">' +
+      'إجمالي الفرق: <strong>' + numFormat(totalDays) + '</strong> يوم' +
+    '</div>';
+  box.classList.add('show');
+}
+
+/* ============ 3. DATE DIFFERENCE ============ */
+function calcDateDiff() {
+  var v1 = document.getElementById('dateDiff1').value;
+  var v2 = document.getElementById('dateDiff2').value;
+  if (!v1 || !v2) { showError('dateDiffError', 'يرجى إدخال التاريخين'); return; }
+  var d1 = new Date(v1);
+  var d2 = new Date(v2);
+  var earlier = d1 < d2 ? d1 : d2;
+  var later = d1 < d2 ? d2 : d1;
+  var diff = diffYMD(earlier, later);
+  var totalDays = Math.floor((later - earlier) / 86400000);
+  var totalWeeks = Math.floor(totalDays / 7);
+  var remainDays = totalDays % 7;
+  var totalHours = totalDays * 24;
+  var totalMinutes = totalHours * 60;
+
+  var box = document.getElementById('dateDiffResult');
+  box.innerHTML =
+    '<div class="result-title">الفرق بين التاريخين</div>' +
+    '<div class="result-grid">' +
+      '<div class="result-item"><div class="result-value">' + numFormat(diff.years) + '</div><div class="result-label">سنة</div></div>' +
+      '<div class="result-item"><div class="result-value">' + numFormat(diff.months) + '</div><div class="result-label">شهر</div></div>' +
+      '<div class="result-item"><div class="result-value">' + numFormat(diff.days) + '</div><div class="result-label">يوم</div></div>' +
+    '</div>' +
+    '<hr class="result-divider">' +
+    '<div class="result-text">' +
+      '<strong>' + numFormat(totalDays) + '</strong> يوم إجمالي<br>' +
+      '<strong>' + numFormat(totalWeeks) + '</strong> أسبوع و <strong>' + numFormat(remainDays) + '</strong> يوم<br>' +
+      '<strong>' + numFormat(totalHours) + '</strong> ساعة<br>' +
+      '<strong>' + numFormat(totalMinutes) + '</strong> دقيقة' +
+    '</div>';
+  box.classList.add('show');
+}
+
+/* ============ 4. DAYS BETWEEN ============ */
+function calcDaysBetween() {
+  var v1 = document.getElementById('daysB1').value;
+  var v2 = document.getElementById('daysB2').value;
+  if (!v1 || !v2) { showError('daysBError', 'يرجى إدخال التاريخين'); return; }
+  var d1 = new Date(v1);
+  var d2 = new Date(v2);
+  var totalDays = Math.floor(Math.abs(d2 - d1) / 86400000);
+  var weeks = Math.floor(totalDays / 7);
+  var remDays = totalDays % 7;
+
+  var box = document.getElementById('daysBResult');
+  box.innerHTML =
+    '<div class="result-title">عدد الأيام</div>' +
+    '<div class="result-grid">' +
+      '<div class="result-item"><div class="result-value">' + numFormat(totalDays) + '</div><div class="result-label">يوم</div></div>' +
+      '<div class="result-item"><div class="result-value">' + numFormat(weeks) + '</div><div class="result-label">أسبوع</div></div>' +
+      '<div class="result-item"><div class="result-value">' + numFormat(remDays) + '</div><div class="result-label">يوم متبقي</div></div>' +
+    '</div>';
+  box.classList.add('show');
+}
+
+/* ============ 5. FUTURE MONTHS ============ */
+function calcFutureMonths() {
+  var sv = document.getElementById('fMonthStart').value;
+  var mc = parseInt(document.getElementById('fMonthCount').value);
+  if (!sv) { showError('fMonthError', 'يرجى إدخال تاريخ البداية'); return; }
+  if (!mc || mc < 1) { showError('fMonthError', 'يرجى إدخال عدد شهور صحيح'); return; }
+  var d = new Date(sv);
+  d.setMonth(d.getMonth() + mc);
+
+  var box = document.getElementById('fMonthResult');
+  box.innerHTML =
+    '<div class="result-title">التاريخ بعد ' + numFormat(mc) + ' شهر</div>' +
+    '<div class="result-text" style="text-align:center;font-size:1.1rem;padding:10px 0">' +
+      '<strong>' + formatDateAr(d) + '</strong>' +
+    '</div>';
+  box.classList.add('show');
+}
+
+/* ============ 6. FUTURE YEARS ============ */
+function calcFutureYears() {
+  var sv = document.getElementById('fYearStart').value;
+  var yc = parseInt(document.getElementById('fYearCount').value);
+  if (!sv) { showError('fYearError', 'يرجى إدخال تاريخ البداية'); return; }
+  if (!yc || yc < 1) { showError('fYearError', 'يرجى إدخال عدد سنوات صحيح'); return; }
+  var d = new Date(sv);
+  d.setFullYear(d.getFullYear() + yc);
+
+  var box = document.getElementById('fYearResult');
+  box.innerHTML =
+    '<div class="result-title">التاريخ بعد ' + numFormat(yc) + ' سنة</div>' +
+    '<div class="result-text" style="text-align:center;font-size:1.1rem;padding:10px 0">' +
+      '<strong>' + formatDateAr(d) + '</strong>' +
+    '</div>';
+  box.classList.add('show');
+}
+
+/* ============ 7. END OF YEAR ============ */
+function calcEndYear() {
+  var now = new Date();
+  var endOfYear = new Date(now.getFullYear(), 11, 31);
+  var remaining = Math.ceil((endOfYear - now) / 86400000);
+  var elapsed = Math.floor((now - new Date(now.getFullYear(), 0, 1)) / 86400000) + 1;
+  var totalDaysInYear = (now.getFullYear() % 4 === 0 && (now.getFullYear() % 100 !== 0 || now.getFullYear() % 400 === 0)) ? 366 : 365;
+  var percent = Math.round((elapsed / totalDaysInYear) * 100);
+
+  var box = document.getElementById('endYearResult');
+  box.innerHTML =
+    '<div class="result-title">إحصائيات السنة ' + now.getFullYear() + '</div>' +
+    '<div class="result-grid">' +
+      '<div class="result-item"><div class="result-value">' + numFormat(remaining) + '</div><div class="result-label">يوم متبقي</div></div>' +
+      '<div class="result-item"><div class="result-value">' + numFormat(elapsed) + '</div><div class="result-label">يوم مضى</div></div>' +
+      '<div class="result-item"><div class="result-value">' + percent + '%</div><div class="result-label">نسبة المنقضي</div></div>' +
+    '</div>' +
+    '<div style="margin-top:14px;background:var(--bg-input);border-radius:8px;height:10px;overflow:hidden">' +
+      '<div style="width:' + percent + '%;height:100%;background:var(--gradient-accent);border-radius:8px;transition:width 0.5s"></div>' +
+    '</div>';
+  box.classList.add('show');
+}
+
+/* ============ 8. WEEK OF YEAR ============ */
+function calcWeekOfYear() {
+  var v = document.getElementById('weekDate').value;
+  if (!v) { showError('weekError', 'يرجى اختيار تاريخ'); return; }
+  var d = new Date(v);
+  var start = new Date(d.getFullYear(), 0, 1);
+  var dayOfYear = Math.floor((d - start) / 86400000) + 1;
+  var weekNum = Math.ceil((dayOfYear + start.getDay()) / 7);
+  var quarter = Math.ceil((d.getMonth() + 1) / 3);
+
+  var box = document.getElementById('weekResult');
+  box.innerHTML =
+    '<div class="result-title">معلومات الأسبوع</div>' +
+    '<div class="result-grid">' +
+      '<div class="result-item"><div class="result-value">' + numFormat(weekNum) + '</div><div class="result-label">رقم الأسبوع</div></div>' +
+      '<div class="result-item"><div class="result-value">' + numFormat(dayOfYear) + '</div><div class="result-label">اليوم من السنة</div></div>' +
+      '<div class="result-item"><div class="result-value">Q' + quarter + '</div><div class="result-label">الربع</div></div>' +
+    '</div>';
+  box.classList.add('show');
+}
+
+/* ============ 9. DAY NAME ============ */
+function calcDayName() {
+  var v = document.getElementById('dayNameDate').value;
+  if (!v) { showError('dayNameError', 'يرجى اختيار تاريخ'); return; }
+  var d = new Date(v);
+  var dayName = arDays[d.getDay()];
+  var start = new Date(d.getFullYear(), 0, 1);
+  var dayOfYear = Math.floor((d - start) / 86400000) + 1;
+  var dayOfMonth = d.getDate();
+  var monthName = arMonths[d.getMonth()];
+
+  var box = document.getElementById('dayNameResult');
+  box.innerHTML =
+    '<div class="result-title">تفاصيل اليوم</div>' +
+    '<div class="result-text" style="text-align:center">' +
+      '<div style="font-family:Tajawal;font-size:2rem;font-weight:800;color:var(--accent);margin-bottom:4px">' + dayName + '</div>' +
+      '<div style="font-size:1rem;margin-bottom:10px">' + numFormat(dayOfMonth) + ' ' + monthName + ' ' + d.getFullYear() + '</div>' +
+    '</div>' +
+    '<div class="result-grid">' +
+      '<div class="result-item"><div class="result-value">' + numFormat(dayOfYear) + '</div><div class="result-label">اليوم من السنة</div></div>' +
+      '<div class="result-item"><div class="result-value">' + numFormat(dayOfMonth) + '</div><div class="result-label">اليوم من الشهر</div></div>' +
+    '</div>';
+  box.classList.add('show');
+}
+
+/* ============ 10. HIJRI CONVERSION ============ */
+var hijriMode = 'gToH';
+function setHijriMode(mode) {
+  hijriMode = mode;
+  document.getElementById('togGtoH').classList.toggle('active', mode === 'gToH');
+  document.getElementById('togHtoG').classList.toggle('active', mode === 'hToG');
+  document.getElementById('hijriFieldsGtoH').style.display = mode === 'gToH' ? '' : 'none';
+  document.getElementById('hijriFieldsHtoG').style.display = mode === 'hToG' ? '' : 'none';
+  document.getElementById('hijriResult').classList.remove('show');
+}
+
+/* Approximate Hijri conversion using the Kuwaiti algorithm */
+function gregorianToHijri(gY, gM, gD) {
+  var d = new Date(gY, gM - 1, gD);
+  var jd = Math.floor((d.getTime() / 86400000) + 2440587.5);
+  var l = jd - 1948440 + 10632;
+  var n = Math.floor((l - 1) / 10631);
+  l = l - 10631 * n + 354;
+  var j = (Math.floor((10985 - l) / 5316)) * (Math.floor((50 * l) / 17719)) + (Math.floor(l / 5670)) * (Math.floor((43 * l) / 15238));
+  l = l - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50)) - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+  var hM = Math.floor((24 * l) / 709);
+  var hD = l - Math.floor((709 * hM) / 24);
+  var hY = 30 * n + j - 30;
+  return { year: hY, month: hM, day: hD };
+}
+
+function hijriToGregorian(hY, hM, hD) {
+  var jd = Math.floor((11 * hY + 3) / 30) + 354 * hY + 30 * hM - Math.floor((hM - 1) / 2) + hD + 1948440 - 385;
+  var la = jd + 68569;
+  var n = Math.floor((4 * la) / 146097);
+  la = la - Math.floor((146097 * n + 3) / 4);
+  var i = Math.floor((4000 * (la + 1)) / 1461001);
+  la = la - Math.floor((1461 * i) / 4) + 31;
+  var j = Math.floor((80 * la) / 2447);
+  var gD2 = la - Math.floor((2447 * j) / 80);
+  la = Math.floor(j / 11);
+  var gM2 = j + 2 - 12 * la;
+  var gY2 = 100 * (n - 49) + i + la;
+  return { year: gY2, month: gM2, day: gD2 };
+}
+
+function calcHijri() {
+  var box = document.getElementById('hijriResult');
+  if (hijriMode === 'gToH') {
+    var v = document.getElementById('gToHDate').value;
+    if (!v) { showError('hijriError', 'يرجى إدخال التاريخ الميلادي'); return; }
+    var parts = v.split('-');
+    var h = gregorianToHijri(parseInt(parts[0]), parseInt(parts[1]), parseInt(parts[2]));
+    var gDate = new Date(v);
+    box.innerHTML =
+      '<div class="result-title">التاريخ الهجري</div>' +
+      '<div class="result-text" style="text-align:center">' +
+        '<div style="font-family:Tajawal;font-size:1.6rem;font-weight:800;color:var(--accent);margin-bottom:4px">' + h.day + ' ' + hijriMonths[h.month - 1] + ' ' + h.year + ' هـ</div>' +
+        '<div style="color:var(--text-muted);font-size:0.85rem">الموافق ' + formatDateAr(gDate) + ' م</div>' +
+      '</div>';
+  } else {
+    var hd = parseInt(document.getElementById('hDay').value);
+    var hm = parseInt(document.getElementById('hMonth').value);
+    var hy = parseInt(document.getElementById('hYear').value);
+    if (!hd || !hm || !hy) { showError('hijriError', 'يرجى إدخال التاريخ الهجري كاملاً'); return; }
+    if (hd < 1 || hd > 30) { showError('hijriError', 'اليوم يجب أن يكون بين 1 و 30'); return; }
+    var g = hijriToGregorian(hy, hm, hd);
+    var gDate2 = new Date(g.year, g.month - 1, g.day);
+    box.innerHTML =
+      '<div class="result-title">التاريخ الميلادي</div>' +
+      '<div class="result-text" style="text-align:center">' +
+        '<div style="font-family:Tajawal;font-size:1.6rem;font-weight:800;color:var(--accent);margin-bottom:4px">' + formatDateAr(gDate2) + ' م</div>' +
+        '<div style="color:var(--text-muted);font-size:0.85rem">الموافق ' + hd + ' ' + hijriMonths[hm - 1] + ' ' + hy + ' هـ</div>' +
+      '</div>';
+  }
+  box.classList.add('show');
+}
+
+/* ============ 11. PREGNANCY ============ */
+function calcPregnancy() {
+  var v = document.getElementById('lmpDate').value;
+  if (!v) { showError('pregError', 'يرجى إدخال تاريخ آخر دورة'); return; }
+  var lmp = new Date(v);
+  var now = new Date();
+  if (lmp > now) { showError('pregError', 'التاريخ لا يمكن أن يكون في المستقبل'); return; }
+
+  /* Naegele's Rule: due = LMP + 280 days */
+  var dueDate = new Date(lmp.getTime() + 280 * 86400000);
+  var daysPassed = Math.floor((now - lmp) / 86400000);
+  var weeksPassed = Math.floor(daysPassed / 7);
+  var daysExtra = daysPassed % 7;
+  var daysRemaining = Math.max(0, Math.ceil((dueDate - now) / 86400000));
+
+  var trimester = '';
+  if (weeksPassed <= 12) trimester = 'الثلث الأول (أسبوع 1-12)';
+  else if (weeksPassed <= 27) trimester = 'الثلث الثاني (أسبوع 13-27)';
+  else trimester = 'الثلث الثالث (أسبوع 28-40)';
+
+  if (daysPassed > 300) { showError('pregError', 'يبدو أن التاريخ المُدخل قديم جداً'); return; }
+
+  var box = document.getElementById('pregResult');
+  box.innerHTML =
+    '<div class="result-title">معلومات الحمل</div>' +
+    '<div class="result-grid">' +
+      '<div class="result-item"><div class="result-value">' + numFormat(weeksPassed) + '</div><div class="result-label">أسبوع</div></div>' +
+      '<div class="result-item"><div class="result-value">' + numFormat(daysExtra) + '</div><div class="result-label">يوم إضافي</div></div>' +
+      '<div class="result-item"><div class="result-value">' + numFormat(daysRemaining) + '</div><div class="result-label">يوم متبقي</div></div>' +
+    '</div>' +
+    '<hr class="result-divider">' +
+    '<div class="result-text">' +
+      'موعد الولادة المتوقع: <strong>' + formatDateAr(dueDate) + '</strong><br>' +
+      'مرحلة الحمل: <strong>' + trimester + '</strong><br>' +
+      'مدة الحمل حتى الآن: <strong>' + numFormat(weeksPassed) + ' أسبوع و ' + numFormat(daysExtra) + ' يوم</strong>' +
+    '</div>' +
+    '<div style="margin-top:14px;background:var(--bg-input);border-radius:8px;height:10px;overflow:hidden">' +
+      '<div style="width:' + Math.min(100, Math.round((daysPassed / 280) * 100)) + '%;height:100%;background:var(--gradient-accent);border-radius:8px;transition:width 0.5s"></div>' +
+    '</div>' +
+    '<div style="text-align:center;font-size:0.75rem;color:var(--text-muted);margin-top:4px">' + Math.min(100, Math.round((daysPassed / 280) * 100)) + '% من فترة الحمل</div>';
+  box.classList.add('show');
+}
+
+/* ============ 12. RETIREMENT ============ */
+function calcRetirement() {
+  var bv = document.getElementById('retBirth').value;
+  var ra = parseInt(document.getElementById('retAge').value);
+  if (!bv) { showError('retError', 'يرجى إدخال تاريخ الميلاد'); return; }
+  if (!ra || ra < 40 || ra > 80) { showError('retError', 'سن التقاعد يجب أن يكون بين 40 و 80'); return; }
+
+  var birth = new Date(bv);
+  var now = new Date();
+  var retDate = new Date(birth.getFullYear() + ra, birth.getMonth(), birth.getDate());
+  var currentAge = diffYMD(birth, now);
+
+  if (retDate <= now) {
+    var box = document.getElementById('retResult');
+    box.innerHTML =
+      '<div class="result-title">نتيجة حساب التقاعد</div>' +
+      '<div class="result-text" style="text-align:center;font-size:1.15rem;padding:14px 0">' +
+        '<i class="fas fa-check-circle" style="color:var(--success);font-size:2rem;display:block;margin-bottom:8px"></i>' +
+        'تهانينا! لقد بلغت سن التقاعد بالفعل' +
+      '</div>';
+    box.classList.add('show');
+    return;
+  }
+
+  var remaining = diffYMD(now, retDate);
+  var daysRemaining = Math.ceil((retDate - now) / 86400000);
+  var totalWorkDays = Math.floor(daysRemaining * 5 / 7);
+  var percentLife = Math.round((currentAge.years / ra) * 100);
+
+  var box2 = document.getElementById('retResult');
+  box2.innerHTML =
+    '<div class="result-title">نتيجة حساب التقاعد</div>' +
+    '<div class="result-grid">' +
+      '<div class="result-item"><div class="result-value">' + numFormat(remaining.years) + '</div><div class="result-label">سنة متبقية</div></div>' +
+      '<div class="result-item"><div class="result-value">' + numFormat(remaining.months) + '</div><div class="result-label">شهر</div></div>' +
+      '<div class="result-item"><div class="result-value">' + numFormat(remaining.days) + '</div><div class="result-label">يوم</div></div>' +
+    '</div>' +
+    '<hr class="result-divider">' +
+    '<div class="result-text">' +
+      'تاريخ التقاعد: <strong>' + formatDateAr(retDate) + '</strong><br>' +
+      'عمرك الحالي: <strong>' + numFormat(currentAge.years) + ' سنة و ' + numFormat(currentAge.months) + ' شهر</strong><br>' +
+      'إجمالي الأيام المتبقية: <strong>' + numFormat(daysRemaining) + '</strong> يوم<br>' +
+      'أيام العمل المتبقية (تقريبياً): <strong>' + numFormat(totalWorkDays) + '</strong> يوم' +
+    '</div>' +
+    '<div style="margin-top:14px;background:var(--bg-input);border-radius:8px;height:10px;overflow:hidden">' +
+      '<div style="width:' + Math.min(100, percentLife) + '%;height:100%;background:var(--gradient-accent);border-radius:8px;transition:width 0.5s"></div>' +
+    '</div>' +
+    '<div style="text-align:center;font-size:0.75rem;color:var(--text-muted);margin-top:4px">' + Math.min(100, percentLife) + '% من المسيرة المهنية</div>';
+  box2.classList.add('show');
+}
+
+/* ============ AUTO-CALCULATE END OF YEAR ON LOAD ============ */
+document.addEventListener('DOMContentLoaded', function() {
+  /* Set default dates to today for convenience */
+  var today = new Date().toISOString().split('T')[0];
+  var dateInputs = ['weekDate', 'dayNameDate', 'fMonthStart', 'fYearStart', 'gToHDate', 'dateDiff2', 'daysB2'];
+  dateInputs.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el && !el.value) el.value = today;
+  });
+});
+</script>
+
+
+</body></html>
